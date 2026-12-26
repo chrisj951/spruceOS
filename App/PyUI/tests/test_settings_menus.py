@@ -357,6 +357,17 @@ class SmallMenusTest(SettingsTestCase):
         self.assertNotEqual(self.use(menu, "Profile", RIGHT), first)
         self.assertEqual(self.use(menu, "Profile", LEFT), first)
 
+    def test_the_cfw_display_options_follow_the_profile(self):
+        self.start(cfw_config={"menuOptions": {"Display Settings": {
+            "schedule": {"display": "Schedule", "options": ["True", "False"], "selected": "False",
+                         "subMenu": {"display": "Times", "showWhen": "True", "options": {}}}}}})
+        menu = DisplaySettingsMenu()
+        self.assertEqual(self.labels(menu)[:3], ["Profile", "Schedule", Language.backlight()])
+        self.use(menu, "Schedule", RIGHT)
+        self.assertEqual(self.labels(menu)[:3], ["Profile", "Schedule", "Times"])
+        self.device(supports_display_calibration=False)
+        self.assertNotIn("Schedule", self.labels(menu))
+
     def test_tasks(self):
         self.start(config={"cfwTasksJson": None})
         menu = TasksMenu()
@@ -1250,7 +1261,8 @@ class ExtraSettingsTest(SettingsTestCase):
         self.start(cfw_config={"menuOptions": {
             "Network Settings": {"a": {"display": "A", "options": ["True"], "selected": "True"}},
             "Elsewhere": {"a": {"display": "A", "devices": ["NOT_THIS"], "options": ["True"], "selected": "True"}},
-            "Button Settings": {"a": {"display": "A", "options": ["True"], "selected": "True"}}}})
+            "Button Settings": {"a": {"display": "A", "options": ["True"], "selected": "True"}},
+            "Display Settings": {"a": {"display": "A", "options": ["True"], "selected": "True"}}}})
         menu = ExtraSettingsMenu()
         path = "menus.settings.extra_settings_menu."
         for label, target, method in (
@@ -1270,6 +1282,7 @@ class ExtraSettingsTest(SettingsTestCase):
         labels = self.labels(menu)
         self.assertNotIn("Elsewhere", labels)
         self.assertNotIn("Button Settings", labels)
+        self.assertEqual(labels.count(Language.display_settings()), 1)
 
     def test_rows_the_cfw_asks_for(self):
         self.start()

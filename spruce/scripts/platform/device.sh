@@ -294,11 +294,12 @@ set_volume_delta() {
 # Display levels (backlight, brightness, contrast, saturation, hue, disp_red/green/blue) of the display profile
 # picked in PyUI (.display_profile). Day keeps the plain keys, night the same keys prefixed
 # with night_. PyUI's DeviceUserConfig uses the same keys: read and save levels only through these.
-# $1: level name; $2: printed when nothing is saved. A night level not saved yet is the day's.
+# $1: level name; $2: printed when nothing is saved; $3: (optional) day or night, to read that
+# profile instead of the current one. A night level not saved yet is the day's.
 get_display_level() {
     local _level_saved
-    _level_saved="$(jq -r --arg key "$1" '
-        (if .display_profile == "night" then .["night_" + $key] else null end) // .[$key] // empty
+    _level_saved="$(jq -r --arg key "$1" --arg profile "$3" '
+        (if $profile == "night" or ($profile == "" and .display_profile == "night") then .["night_" + $key] else null end) // .[$key] // empty
         ' "$SYSTEM_JSON" 2>/dev/null)"
     echo "${_level_saved:-$2}"
 }
@@ -375,6 +376,38 @@ _device_set_level() {
         return 1
     fi
     return "$_applied"
+}
+
+# Whether the panel has settings besides the backlight. PyUI offers display profiles only then.
+device_supports_display_profiles() {
+    local _setting
+    for _setting in brightness contrast saturation hue; do
+        command -v "apply_display_$_setting" >/dev/null 2>&1 && return 0
+    done
+    return 1
+}
+
+# $1: day or night. Makes it the current display profile and puts its levels on the panel.
+device_set_display_profile() {
+    local _setting _profile_tmp="$SYSTEM_JSON.tmp.$$"
+    case "$1" in
+        day|night) ;;
+        *) log_message "Unknown display profile: $1"; return 1 ;;
+    esac
+    # Before the save: PyUI reacts to the save, and dims again if its screensaver is on.
+    apply_backlight "$(get_display_level backlight 10 "$1")"
+    if ! jq --arg profile "$1" '.display_profile = $profile' "$SYSTEM_JSON" > "$_profile_tmp" \
+        || ! mv "$_profile_tmp" "$SYSTEM_JSON"; then
+        rm -f "$_profile_tmp"
+        log_message "Failed to save display profile $1 to $SYSTEM_JSON"
+        apply_backlight "$(get_display_level backlight 10)"
+        return 1
+    fi
+    # After it: the A30 sets one of these by writing all of them, the others as saved.
+    for _setting in brightness contrast saturation hue; do
+        command -v "apply_display_$_setting" >/dev/null 2>&1 || continue
+        "apply_display_$_setting" "$(get_display_level "$_setting" 10)"
+    done
 }
 
 device_resume_backlight() {
