@@ -238,13 +238,6 @@ class AislpcDevice(DeviceCommon):
             self.system_json, self.on_system_config_changed,
             interval=0.2, repeat_trigger_for_mtime_granularity_issues=True)
 
-    def on_system_config_changed(self):
-        old_volume = self.system_config.get_volume()
-        self.system_config.reload_config()
-        new_volume = self.system_config.get_volume()
-        if old_volume != new_volume:
-            Display.volume_changed(new_volume)
-
     def _run_setting_cmd(self, cmd, level, what):
         if not cmd or not os.path.exists(cmd):
             return

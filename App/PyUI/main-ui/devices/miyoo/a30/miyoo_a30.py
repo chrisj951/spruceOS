@@ -14,7 +14,6 @@ from devices.miyoo.miyoo_games_file_parser import MiyooGamesFileParser
 from devices.miyoo_trim_common import MiyooTrimCommon
 from devices.std_in_based_send_event_binary_helper import StdInBasedSendEventBinaryHelper
 from devices.utils.file_watcher import FileWatcher
-from display.display import Display
 from menus.games.utils.rom_info import RomInfo
 from utils.throttle import Throttle
 from utils.config_copier import ConfigCopier
@@ -78,14 +77,6 @@ class MiyooA30(MiyooDevice):
         self._set_lumination_to_config()
         self._set_screen_settings_to_config()
         self.init_gpio()
-
-
-    def on_system_config_changed(self):
-        old_volume = self.system_config.get_volume()
-        self.system_config.reload_config()
-        new_volume = self.system_config.get_volume()
-        if(old_volume != new_volume):
-            Display.volume_changed(new_volume)
 
 
     def init_gpio(self):

@@ -462,6 +462,70 @@ class DisplayProfileTest(unittest.TestCase):
             getattr(device, f"_set_{name}_to_config").assert_called_once_with()
         device._set_hue_to_config.assert_not_called()
 
+    def save_outside(self, **values):
+        """What a CFW script does: it changes the file, not PyUI's copy."""
+        self.path.write_text(json.dumps({**self.saved(), **values}))
+
+    def reload(self, device):
+        """The watcher's callback. Returns whether it asked for the screen to be drawn again."""
+        from controller.controller import Controller
+        with mock.patch.object(Controller, "request_redraw") as redraw:
+            device.on_system_config_changed()
+        return redraw.called
+
+    def test_a_profile_switched_outside_is_applied_and_shown(self):
+        device = self.device(night_backlight=2, night_contrast=5)
+        self.save_outside(display_profile="night")
+        self.assertTrue(self.reload(device))
+        self.assertEqual((device.display_profile(), device.lumination(), device.contrast()), ("night", 2, 5))
+        for name in ("lumination", "brightness", "contrast", "saturation", "disp_red", "disp_green", "disp_blue"):
+            getattr(device, f"_set_{name}_to_config").assert_called_once_with()
+        device._set_hue_to_config.assert_not_called()  # not supported by this one
+        self.assertFalse(self.reload(device))
+
+    def test_a_level_changed_outside_is_only_shown(self):
+        device = self.device()
+        for key in self.DAY:
+            self.save_outside(**{key: 3})
+            self.assertTrue(self.reload(device), key)
+        self.assertEqual(self.levels(device), [3] * len(self.DAY))
+        device._set_lumination_to_config.assert_not_called()
+        device._set_contrast_to_config.assert_not_called()
+
+    def test_other_changes_and_pyuis_own_are_not_display_changes(self):
+        device = self.device()
+        self.save_outside(wifi=1, night_backlight=2)  # the night's levels don't show by day
+        self.assertFalse(self.reload(device))
+        device.set_display_profile("night")
+        device.lower_contrast()
+        device._set_lumination_to_config.reset_mock()
+        self.assertFalse(self.reload(device))
+        device._set_lumination_to_config.assert_not_called()
+
+    def test_a_failed_apply_does_not_reach_the_watcher(self):
+        device = self.device()
+        device._set_lumination_to_config.side_effect = OSError("no panel")
+        self.save_outside(display_profile="night")
+        with self.assertLogs(TestSupport.LOGGER_NAME, level="ERROR"):
+            self.assertTrue(self.reload(device))
+
+    def test_a_profile_switched_while_the_screensaver_dims(self):
+        for watcher_first in (True, False):
+            with self.subTest(watcher_first=watcher_first):
+                device = self.device(night_backlight=4)
+                applied = []
+                device._set_lumination_to_config.side_effect = lambda: applied.append(device.lumination())
+                device.dim_backlight_for_screensaver()
+                self.save_outside(wifi=1)
+                self.assertFalse(self.reload(device))  # the dim itself is no change
+                self.save_outside(display_profile="night")
+                if watcher_first:
+                    self.assertTrue(self.reload(device))
+                    self.assertEqual(applied, [1, 1])  # still dim
+                device.restore_backlight_after_screensaver()
+                self.assertEqual(applied[-1], 4)
+                self.assertEqual((self.saved()["backlight"], self.saved()["night_backlight"]), (8, 4))
+
     def test_unknown_or_unseeded_profile(self):
         self.assertEqual(self.device(display_profile="dusk", night_backlight=2).lumination(), 8)
         self.assertEqual(self.device(display_profile="night").lumination(), 8)

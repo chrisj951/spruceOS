@@ -108,13 +108,6 @@ class MiyooFlip(MiyooDevice):
         pad = self.input_event_path("MIYOO Player1", "/dev/input/event5")
         return KeyWatcherController(event_path=pad, mapping_provider=MiyooTrimKeyMappingProvider(), event_format='llHHi')
         
-    def on_system_config_changed(self):
-        old_volume = self.system_config.get_volume()
-        self.system_config.reload_config()
-        new_volume = self.system_config.get_volume()
-        if(old_volume != new_volume):
-            Display.volume_changed(new_volume)
-
     def startup_init(self, include_wifi=True):
         self._save_levels_as_numbers()
         self._set_lumination_to_config()

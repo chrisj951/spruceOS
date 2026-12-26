@@ -159,7 +159,7 @@ class TrimUISmartProS(TrimUIDevice):
             # PyUI is already running. Reloading here keeps is_wifi_enabled()
             # and the status caches honest with whatever last touched it.
             old_wifi_enabled = self.system_config.is_wifi_enabled()
-            self.system_config.reload_config()
+            self.reload_display_settings()
             if old_wifi_enabled != self.system_config.is_wifi_enabled():
                 self.note_wifi_change()
 

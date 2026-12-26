@@ -489,7 +489,21 @@ class VolumeAndPowerKeyTest(DeviceModelTestCase):
             json.dump({**settings, "vol": 7}, f)
         changed()
         changed()
-        self.assertEqual(self.volumes(), [35])
+        self.assertEqual(self.volumes(), [] if name in MINIS + SPRIG_MINIS else [35])  # the Mini's is keymon's
+
+    @on_each(ALL)
+    def test_a_display_profile_from_outside_is_applied_once(self, name, device):
+        changed = device.on_mainui_config_change if isinstance(device, TrimUISmartProS) else device.on_system_config_changed
+        path = device.system_config.filepath
+        with open(path) as f:
+            settings = json.load(f)
+        with open(path, "w") as f:
+            json.dump({**settings, "display_profile": "night", "night_backlight": 3}, f)
+        with mock.patch.object(device, "_apply_display_levels") as apply:
+            changed()
+            changed()
+        apply.assert_called_once_with()
+        self.assertEqual((device.display_profile(), device.lumination()), ("night", 3))
 
 
 class StatusReadsTest(DeviceModelTestCase):

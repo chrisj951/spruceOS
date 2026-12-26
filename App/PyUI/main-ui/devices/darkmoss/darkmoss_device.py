@@ -62,13 +62,6 @@ class DarkmossDevice(DeviceCommon):
             self.system_json, self.on_system_config_changed,
             interval=0.2, repeat_trigger_for_mtime_granularity_issues=True)
 
-    def on_system_config_changed(self):
-        old_volume = self.system_config.get_volume()
-        self.system_config.reload_config()
-        new_volume = self.system_config.get_volume()
-        if old_volume != new_volume:
-            Display.volume_changed(new_volume)
-
     def _set_volume(self, volume):
         if self.VOLUME_BACKLIGHT_CMDS:
             return self._set_volume_via_cmd(volume)
