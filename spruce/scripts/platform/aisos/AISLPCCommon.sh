@@ -26,7 +26,7 @@ device_init() {
     if [ ! -f "$SYSTEM_JSON" ] && [ -f "$SYSTEM_JSON_DEFAULT" ]; then
         cp "$SYSTEM_JSON_DEFAULT" "$SYSTEM_JSON"
     fi
-    set_backlight "$(get_backlight_level)"
+    device_set_backlight "$(get_backlight_level)"
     aislpc_create_volume_control
     device_run_thermal_process
     /mnt/SDCARD/spruce/scripts/bluetooth.sh boot &
@@ -671,18 +671,18 @@ apply_backlight() {
     echo 0 > "${DEVICE_BACKLIGHT_PATH%/brightness}/bl_power" 2>/dev/null
 }
 
-set_backlight() {
+device_set_backlight() {
     apply_backlight "$1"
     log_message "$PLATFORM: backlight ${level}/10 (raw $raw)"
     save_display_level backlight "$level"
 }
 
 device_backlight_down() {
-    set_backlight $(( $(get_backlight_level) - 1 ))
+    device_set_backlight $(( $(get_backlight_level) - 1 ))
 }
 
 device_backlight_up() {
-    set_backlight $(( $(get_backlight_level) + 1 ))
+    device_set_backlight $(( $(get_backlight_level) + 1 ))
 }
 
 # spruce's ALSA config: a softvol "Master" over dmix on the codec, named spruce_speaker; asound-setup.sh adds
