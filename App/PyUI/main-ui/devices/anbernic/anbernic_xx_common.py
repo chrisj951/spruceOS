@@ -12,7 +12,6 @@ from devices.miyoo_trim_common import MiyooTrimCommon
 from devices.std_in_based_send_event_binary_helper import StdInBasedSendEventBinaryHelper
 from devices.utils.file_watcher import FileWatcher
 from devices.utils.process_runner import ProcessRunner
-from display.display import Display
 from games.utils.game_entry import GameEntry
 from menus.games.utils.rom_info import RomInfo
 from menus.settings.button_remapper import ButtonRemapper
@@ -104,13 +103,6 @@ class AnbernicXXCommon(DeviceCommon):
             return path.exists() and path.stat().st_size > 0
         except OSError:
             return False
-
-    def on_system_config_changed(self):
-        old_volume = self.system_config.get_volume()
-        self.system_config.reload_config()
-        new_volume = self.system_config.get_volume()
-        if(old_volume != new_volume):
-            Display.volume_changed(new_volume)
 
     def sleep(self):
         pass #TODO

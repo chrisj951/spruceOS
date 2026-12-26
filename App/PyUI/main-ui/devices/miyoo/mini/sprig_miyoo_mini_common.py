@@ -27,7 +27,7 @@ class SprigMiyooMiniCommon(MiyooMiniCommon):
     def on_sprig_config_change(self):
         """Called when button_watchdog or other scripts change the config"""
         try:
-            self.system_config.reload_config()
+            self.reload_display_settings()
             current_volume = self.system_config.get_volume()
             current_backlight = self.system_config.get_backlight()
             
