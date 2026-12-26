@@ -550,14 +550,9 @@ device_run_thermal_process(){
     fi
 }
 
-set_backlight() {
-    level="$1"
-    [ "$level" -lt 0 ] && level=0
-    [ "$level" -gt 10 ] && level=10
-    eval "raw=\$SYSTEM_BACKLIGHT_LEVEL_$level"
+apply_backlight() {
+    eval "raw=\$SYSTEM_BACKLIGHT_LEVEL_$1"
     echo "$raw" > "$DEVICE_BACKLIGHT_PATH"
-
-    save_display_level backlight "$level"
 }
 
 

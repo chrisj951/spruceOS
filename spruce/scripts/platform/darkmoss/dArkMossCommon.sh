@@ -29,7 +29,7 @@ device_init() {
     if [ -n "$DARKMOSS_SEED_SYSTEM_JSON" ] && [ ! -f "$SYSTEM_JSON" ] && [ -f "$SYSTEM_JSON_DEFAULT" ]; then
         cp "$SYSTEM_JSON_DEFAULT" "$SYSTEM_JSON"
     fi
-    set_backlight "$(get_backlight_level)"
+    device_set_backlight "$(get_backlight_level)"
     darkmoss_wifi_up
     /mnt/SDCARD/spruce/scripts/bluetooth.sh boot &
     darkmoss_debug_dump &
@@ -544,7 +544,7 @@ apply_backlight() {
     echo 0 > /sys/class/backlight/backlight/bl_power 2>/dev/null
 }
 
-set_backlight() {
+device_set_backlight() {
     apply_backlight "$1"
     log_message "$PLATFORM: backlight ${level}/10 (raw $raw)"
     save_display_level backlight "$level"
@@ -556,11 +556,11 @@ apply_volume() {
 }
 
 device_backlight_down() {
-    set_backlight $(( $(get_backlight_level) - 1 ))
+    device_set_backlight $(( $(get_backlight_level) - 1 ))
 }
 
 device_backlight_up() {
-    set_backlight $(( $(get_backlight_level) + 1 ))
+    device_set_backlight $(( $(get_backlight_level) + 1 ))
 }
 
 # The base keeps its ALSA config in ~/.asoundrc (/etc/asound.conf is empty), so a

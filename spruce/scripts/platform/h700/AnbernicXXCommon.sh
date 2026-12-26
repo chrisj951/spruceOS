@@ -140,7 +140,7 @@ device_exit_sleep() {
     rm -f "$WAKE_ALARM_ARMED_FLAG"
     # BaseOS's default while awake, for any suspend that skips sleep_helper.
     xx_lid_wake_supported && xx_set_lid_wake off
-    apply_display_hue "$(get_display_level hue)"
+    apply_display_hue "$(get_display_level hue 10)"
     xx_rgb_restore
 }
 
@@ -490,7 +490,7 @@ anbernic_xx_common_init() {
     runtime_mounts_anbernic_34xxsp
 
     restore_backlight
-    apply_display_hue "$(get_display_level hue)"
+    apply_display_hue "$(get_display_level hue 10)"
 
     stage_ra_autoconfig
 
@@ -721,6 +721,7 @@ get_volume_level() {
     jq -r '.vol' "$SYSTEM_JSON"
 }
 
+# Hue 0-20 is the display engine's colour temperature, -200 to 200: 10 is neutral.
 apply_display_hue() {
     echo $(( ($1 - 10) * 20 )) > /sys/class/disp/disp/attr/color_temperature
 }
@@ -743,20 +744,12 @@ finally:
 "
 }
 
-set_backlight() {
-    level="$1"
-    [ "$level" -lt 0 ] && level=0
-    [ "$level" -gt 10 ] && level=10
-    apply_backlight "$level" || return
-    save_display_level backlight "$level"
-}
-
 device_backlight_down() {
-    set_backlight $(( $(get_display_level backlight 5) - 1 ))
+    device_set_backlight $(( $(get_display_level backlight 5) - 1 ))
 }
 
 device_backlight_up() {
-    set_backlight $(( $(get_display_level backlight 5) + 1 ))
+    device_set_backlight $(( $(get_display_level backlight 5) + 1 ))
 }
 
 turn_off_screen() {
