@@ -296,11 +296,18 @@ set_volume_delta() {
 # with night_. PyUI's DeviceUserConfig uses the same keys: read and save levels only through these.
 # $1: level name; $2: printed when nothing is saved; $3: (optional) day or night, to read that
 # profile instead of the current one. A night level not saved yet is the day's.
+#
+# With no usable $SYSTEM_JSON, as on a new card's first boot, the levels are the shipped default's,
+# which PyUI will start from. The file is not created here: its default volume is 0, and the boot
+# scripts would mute the device with it.
 get_display_level() {
-    local _level_saved
-    _level_saved="$(jq -r --arg key "$1" --arg profile "$3" '
-        (if $profile == "night" or ($profile == "" and .display_profile == "night") then .["night_" + $key] else null end) // .[$key] // empty
-        ' "$SYSTEM_JSON" 2>/dev/null)"
+    local _level_saved="" _level_file
+    for _level_file in "$SYSTEM_JSON" "$SYSTEM_JSON_DEFAULT"; do
+        [ -s "$_level_file" ] || continue
+        _level_saved="$(jq -r --arg key "$1" --arg profile "$3" '
+            (if $profile == "night" or ($profile == "" and .display_profile == "night") then .["night_" + $key] else null end) // .[$key] // empty
+            ' "$_level_file" 2>/dev/null)" && break
+    done
     echo "${_level_saved:-$2}"
 }
 
@@ -415,15 +422,8 @@ apply_saved_display_settings() {
     done
 }
 
-# On a new card, gives the device its default levels before anything reads them.
-seed_system_json() {
-    [ ! -s "$SYSTEM_JSON" ] && [ -f "$SYSTEM_JSON_DEFAULT" ] || return 0
-    cp "$SYSTEM_JSON_DEFAULT" "$SYSTEM_JSON" && log_message "Created $SYSTEM_JSON from its default"
-}
-
 # Puts the saved display levels on the panel at boot: PyUI applies a level only when it changes.
 restore_display() {
-    seed_system_json
     apply_backlight "$(get_display_level backlight 10)"
     apply_saved_display_settings
 }

@@ -106,7 +106,6 @@ device_init() {
     # which restores brightness through that same node, had nothing to write to
     # either. The model overlay sets MINI_PRIME_PWM_BACKLIGHT; the Mini Flip leaves
     # it unset: its backlight already works and it does not come through here today.
-    seed_system_json
     if [ "${MINI_PRIME_PWM_BACKLIGHT:-}" = "true" ]; then
         # export brightness settings
         [ -d /sys/class/pwm/pwmchip0/pwm0 ] || echo 0 > /sys/class/pwm/pwmchip0/export
