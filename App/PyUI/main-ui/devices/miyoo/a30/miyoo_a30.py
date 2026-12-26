@@ -74,8 +74,6 @@ class MiyooA30(MiyooDevice):
 
     def startup_init(self, include_wifi=True):
         self._save_levels_as_numbers()
-        self._set_lumination_to_config()
-        self._set_screen_settings_to_config()
         self.init_gpio()
 
 

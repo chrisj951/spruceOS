@@ -282,9 +282,8 @@ device_init() {
     killall -9 main ### SUPER important in preventing .tmp_update suicide
     alsactl nrestore &
 
-    # Restore the saved backlight level (level 5 before the json exists)
-    _system_backlight_level=$(_map_backlight_to_system_value "$(get_display_level backlight 5)")
-    echo "${_system_backlight_level:-$SYSTEM_BACKLIGHT_LEVEL_5}" > "$DEVICE_BACKLIGHT_PATH"
+    restore_display >/dev/null 2>&1 &
+    DEVICE_INIT_WAIT_PIDS="$DEVICE_INIT_WAIT_PIDS $!"
 
     # rename ttyS0 to ttyS2 so that PPSSPP cannot read the joystick raw data
     mv /dev/ttyS0 /dev/ttyS2
@@ -442,7 +441,11 @@ apply_display_hue() {
     _apply_enhance hue "$1"
 }
 
-# The display engine takes all four settings in one write: $1 at level $2, the rest as saved.
+apply_saved_display_settings() {
+    _apply_enhance
+}
+
+# The display engine takes all four settings in one write: $1 (if any) at level $2, the rest as saved.
 _apply_enhance() {
     local _setting _setting_level _enhance=1
     for _setting in brightness contrast saturation hue; do

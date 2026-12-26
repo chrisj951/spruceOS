@@ -110,11 +110,6 @@ class MiyooFlip(MiyooDevice):
         
     def startup_init(self, include_wifi=True):
         self._save_levels_as_numbers()
-        self._set_lumination_to_config()
-        self._set_contrast_to_config()
-        self._set_saturation_to_config()
-        self._set_brightness_to_config()
-        self._set_hue_to_config()
         self.init_gpio()
 
     def init_gpio(self):

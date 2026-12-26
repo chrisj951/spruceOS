@@ -1081,8 +1081,9 @@ class DeviceCommon(AbstractDevice):
         about_info_entries.extend(self.get_device_specific_about_info_entries())
         return about_info_entries
     
-    def startup_init(self, include_wifi):
-        pass
+    def startup_init(self, include_wifi=True):
+        """Work a device needs once at launch. Not the display settings: the CFW restores the
+        saved levels at boot, and PyUI applies one only when it changes."""
 
     def might_require_surface_format_conversion(self):
         return False

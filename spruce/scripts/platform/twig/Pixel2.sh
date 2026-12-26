@@ -134,6 +134,7 @@ EOF
 }
 
 device_init() {
+    restore_display
     sync_volume_level
     install_usb_audio_rules &
     disable_swap

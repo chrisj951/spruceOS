@@ -296,11 +296,18 @@ set_volume_delta() {
 # with night_. PyUI's DeviceUserConfig uses the same keys: read and save levels only through these.
 # $1: level name; $2: printed when nothing is saved; $3: (optional) day or night, to read that
 # profile instead of the current one. A night level not saved yet is the day's.
+#
+# With no usable $SYSTEM_JSON, as on a new card's first boot, the levels are the shipped default's,
+# which PyUI will start from. The file is not created here: its default volume is 0, and the boot
+# scripts would mute the device with it.
 get_display_level() {
-    local _level_saved
-    _level_saved="$(jq -r --arg key "$1" --arg profile "$3" '
-        (if $profile == "night" or ($profile == "" and .display_profile == "night") then .["night_" + $key] else null end) // .[$key] // empty
-        ' "$SYSTEM_JSON" 2>/dev/null)"
+    local _level_saved="" _level_file
+    for _level_file in "$SYSTEM_JSON" "$SYSTEM_JSON_DEFAULT"; do
+        [ -s "$_level_file" ] || continue
+        _level_saved="$(jq -r --arg key "$1" --arg profile "$3" '
+            (if $profile == "night" or ($profile == "" and .display_profile == "night") then .["night_" + $key] else null end) // .[$key] // empty
+            ' "$_level_file" 2>/dev/null)" && break
+    done
     echo "${_level_saved:-$2}"
 }
 
@@ -389,7 +396,7 @@ device_supports_display_profiles() {
 
 # $1: day or night. Makes it the current display profile and puts its levels on the panel.
 device_set_display_profile() {
-    local _setting _profile_tmp="$SYSTEM_JSON.tmp.$$"
+    local _profile_tmp="$SYSTEM_JSON.tmp.$$"
     case "$1" in
         day|night) ;;
         *) log_message "Unknown display profile: $1"; return 1 ;;
@@ -403,11 +410,22 @@ device_set_display_profile() {
         apply_backlight "$(get_display_level backlight 10)"
         return 1
     fi
-    # After it: the A30 sets one of these by writing all of them, the others as saved.
+    apply_saved_display_settings
+}
+
+# The current profile's saved levels, the backlight aside.
+apply_saved_display_settings() {
+    local _setting
     for _setting in brightness contrast saturation hue; do
         command -v "apply_display_$_setting" >/dev/null 2>&1 || continue
         "apply_display_$_setting" "$(get_display_level "$_setting" 10)"
     done
+}
+
+# Puts the saved display levels on the panel at boot: PyUI applies a level only when it changes.
+restore_display() {
+    apply_backlight "$(get_display_level backlight 10)"
+    apply_saved_display_settings
 }
 
 device_resume_backlight() {

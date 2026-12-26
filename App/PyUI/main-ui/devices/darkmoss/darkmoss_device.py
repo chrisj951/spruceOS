@@ -258,8 +258,6 @@ class DarkmossDevice(DeviceCommon):
     def supports_hue_calibration(self):
         return self.PANEL_CALIBRATION and self.panel_calibration.supports("hue")
 
-    def startup_init(self, include_wifi=True):
-        self.panel_calibration.apply_all()
 
     def get_volume(self):
         return self.system_config.get_volume()

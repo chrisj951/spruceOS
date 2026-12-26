@@ -112,8 +112,9 @@ while true; do
     fi
 
     # Some devices keep running while asleep, with this marker up. An unreadable config is one
-    # PyUI is writing: the next check covers this one too.
-    if [ "$now" -gt "$last" ] && [ "$now" -ge "$EARLIEST_CLOCK" ] \
+    # PyUI is writing, and without SYSTEM_JSON (a new card) there is nowhere to save the profile:
+    # the next check covers this one too.
+    if [ "$now" -gt "$last" ] && [ "$now" -ge "$EARLIEST_CLOCK" ] && [ -s "$SYSTEM_JSON" ] \
         && [ ! -e /tmp/sleep_helper_started ] && due="$(profile_due "$last")"; then
         last="$now"
         if [ -n "$due" ]; then

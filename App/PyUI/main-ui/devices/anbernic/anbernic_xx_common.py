@@ -64,12 +64,6 @@ class AnbernicXXCommon(DeviceCommon):
         self.miyoo_games_file_parser = MiyooGamesFileParser()        
         self.game_utils = self.create_game_system_utils()
 
-        self._set_lumination_to_config()
-        #self._set_contrast_to_config()
-        #self._set_saturation_to_config()
-        #self._set_brightness_to_config()
-        #self._set_hue_to_config()
-
         self.hardware_poller = MiyooFlipPoller(self)
         threading.Thread(target=self.hardware_poller.continuously_monitor, daemon=True).start()
         from controller.controller import Controller

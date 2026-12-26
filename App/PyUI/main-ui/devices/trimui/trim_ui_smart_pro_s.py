@@ -44,7 +44,6 @@ class TrimUISmartProS(TrimUIDevice):
                 TrimUISmartProS.VOLUME_FILE, self.on_mainui_config_change, interval=0.2, repeat_trigger_for_mtime_granularity_issues=True)
 
             self.miyoo_games_file_parser = MiyooGamesFileParser()        
-            threading.Thread(target=self.startup_init, daemon=True).start()
             from controller.controller import Controller
             self.volume_key_watcher = KeyWatcher("/dev/input/event0")
             Controller.add_button_watcher(self.volume_key_watcher.poll_keyboard)
@@ -65,9 +64,6 @@ class TrimUISmartProS(TrimUIDevice):
             fcntl.flock(fd, fcntl.LOCK_SH)
         finally:
             os.close(fd)
-
-    def startup_init(self, include_wifi=True):
-        self._set_lumination_to_config()
 
     #Untested
     @Throttle(5)

@@ -116,6 +116,9 @@ device_init() {
         echo "$duty_cycle" > /sys/class/pwm/pwmchip0/pwm0/duty_cycle
         echo 1 >  /sys/class/pwm/pwmchip0/pwm0/enable
     fi
+    # Not restore_display: the panel can't take its colours before PyUI has the display up, so
+    # PyUI applies those (MiyooMiniCommon.startup_init).
+    apply_backlight "$(get_display_level backlight 10)"
     killall -9 main ### SUPER important in preventing .tmp_update suicide
     start_audioserver_after_startup_sound &
 
