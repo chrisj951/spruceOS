@@ -441,6 +441,8 @@ launch_startup_watchdogs(){
     if has_lid >/dev/null; then
         /bin/bash /mnt/SDCARD/spruce/scripts/lid_watchdog.sh &
     fi
+
+    launch_night_mode_watchdog
 }
 
 take_screenshot() {
