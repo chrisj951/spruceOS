@@ -567,6 +567,10 @@
         "Vibrate on Menu hold": "Rung khi giữ Menu",
         "RAOfflineProxy": "RAOfflineProxy",
         "Show DS firmware boot entries": "Hiện mục khởi động firmware DS",
+        "Night Mode Schedule": "Night Mode Schedule",
+        "Night Mode Times": "Night Mode Times",
+        "Night mode on at": "Night mode on at",
+        "Night mode off at": "Night mode off at",
         "Emulator_64": "Trình giả lập (64-bit)",
         "Emulator_32": "Trình giả lập (32-bit)",
         "Emulator_Pixel2": "Trình giả lập"
@@ -879,7 +883,11 @@
         "seconds before triggering hold action": "số giây trước khi kích hoạt hành động giữ",
         "when hold action triggered": "khi hành động giữ được kích hoạt",
         "off: warnings and errors; on: debug details": "tắt: cảnh báo và lỗi; bật: chi tiết gỡ lỗi",
-        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "Hiện với game có file .cht trong RetroArch/.retroarch/cheats"
+        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "Hiện với game có file .cht trong RetroArch/.retroarch/cheats",
+        "Switch to the Night profile and back to Day at set times": "Switch to the Night profile and back to Day at set times",
+        "When to switch to Night and back to Day": "When to switch to Night and back to Day",
+        "Switches to the Night profile": "Switches to the Night profile",
+        "Switches back to the Day profile": "Switches back to the Day profile"
     },
     "gameSystems": {
         "MEDIA": "Đa phương tiện"

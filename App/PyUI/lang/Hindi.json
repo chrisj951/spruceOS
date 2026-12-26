@@ -569,7 +569,11 @@
         "Menu button hold Time": "Menu बटन होल्ड समय",
         "Vibrate on Menu hold": "Menu होल्ड पर वाइब्रेट करें",
         "RAOfflineProxy": "RAOfflineProxy",
-        "Show DS firmware boot entries": "DS फ़र्मवेयर बूट प्रविष्टियाँ दिखाएँ"
+        "Show DS firmware boot entries": "DS फ़र्मवेयर बूट प्रविष्टियाँ दिखाएँ",
+        "Night Mode Schedule": "Night Mode Schedule",
+        "Night Mode Times": "Night Mode Times",
+        "Night mode on at": "Night mode on at",
+        "Night mode off at": "Night mode off at"
     },
     "governorOptions": {
         "Smart": "स्मार्ट",
@@ -879,7 +883,11 @@
         "seconds before triggering hold action": "होल्ड क्रिया शुरू होने से पहले के सेकंड",
         "when hold action triggered": "होल्ड क्रिया शुरू होने पर",
         "off: warnings and errors; on: debug details": "बंद: चेतावनियाँ और त्रुटियाँ; चालू: डीबग विवरण",
-        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "उन खेलों के लिए दिखता है जिनकी .cht फ़ाइल RetroArch/.retroarch/cheats में है"
+        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "उन खेलों के लिए दिखता है जिनकी .cht फ़ाइल RetroArch/.retroarch/cheats में है",
+        "Switch to the Night profile and back to Day at set times": "Switch to the Night profile and back to Day at set times",
+        "When to switch to Night and back to Day": "When to switch to Night and back to Day",
+        "Switches to the Night profile": "Switches to the Night profile",
+        "Switches back to the Day profile": "Switches back to the Day profile"
     },
     "gameSystems": {
         "MEDIA": "मीडिया"

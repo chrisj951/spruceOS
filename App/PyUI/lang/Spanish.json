@@ -571,7 +571,11 @@
         "Menu button hold Time": "Tiempo presionando el botón de menú",
         "Vibrate on Menu hold": "Vibrar al mantener el botón de menú presionado",
         "RAOfflineProxy": "RAOfflineProxy",
-        "Show DS firmware boot entries": "Mostrar entradas de arranque del firmware de DS"
+        "Show DS firmware boot entries": "Mostrar entradas de arranque del firmware de DS",
+        "Night Mode Schedule": "Night Mode Schedule",
+        "Night Mode Times": "Night Mode Times",
+        "Night mode on at": "Night mode on at",
+        "Night mode off at": "Night mode off at"
     },
     "governorOptions": {
         "Smart": "Inteligente",
@@ -881,7 +885,11 @@
         "seconds before triggering hold action": "segundos antes de activar la acción de mantener",
         "when hold action triggered": "al activarse la acción de mantener",
         "off: warnings and errors; on: debug details": "desactivado: advertencias y errores; activado: detalles de depuración",
-        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "Se muestra en juegos con un archivo .cht en RetroArch/.retroarch/cheats"
+        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "Se muestra en juegos con un archivo .cht en RetroArch/.retroarch/cheats",
+        "Switch to the Night profile and back to Day at set times": "Switch to the Night profile and back to Day at set times",
+        "When to switch to Night and back to Day": "When to switch to Night and back to Day",
+        "Switches to the Night profile": "Switches to the Night profile",
+        "Switches back to the Day profile": "Switches back to the Day profile"
     },
     "gameSystems": {
         "MEDIA": "Multimedia"

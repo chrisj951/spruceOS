@@ -568,7 +568,11 @@
         "Menu button hold Time": "Temps per mantenir premut el botó Menú",
         "Vibrate on Menu hold": "Vibra en mantenir premut Menú",
         "RAOfflineProxy": "RAOfflineProxy",
-        "Show DS firmware boot entries": "Mostra el firmware a la llista de DS"
+        "Show DS firmware boot entries": "Mostra el firmware a la llista de DS",
+        "Night Mode Schedule": "Night Mode Schedule",
+        "Night Mode Times": "Night Mode Times",
+        "Night mode on at": "Night mode on at",
+        "Night mode off at": "Night mode off at"
     },
     "governorOptions": {
         "Smart": "Intel·ligent",
@@ -763,7 +767,11 @@
         "seconds before triggering hold action": "segons abans d'activar l'acció de mantenir premut",
         "when hold action triggered": "quan s'activa l'acció de mantenir premut",
         "off: warnings and errors; on: debug details": "desactivat: avisos i errors; activat: detalls de depuració",
-        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "Es mostra als jocs amb un fitxer .cht a RetroArch/.retroarch/cheats"
+        "Shown for games with a .cht file in RetroArch/.retroarch/cheats": "Es mostra als jocs amb un fitxer .cht a RetroArch/.retroarch/cheats",
+        "Switch to the Night profile and back to Day at set times": "Switch to the Night profile and back to Day at set times",
+        "When to switch to Night and back to Day": "When to switch to Night and back to Day",
+        "Switches to the Night profile": "Switches to the Night profile",
+        "Switches back to the Day profile": "Switches back to the Day profile"
     },
     "menuOptionValues": {
         "Off": "Desactivat",
