@@ -106,6 +106,7 @@ device_init() {
     # which restores brightness through that same node, had nothing to write to
     # either. The model overlay sets MINI_PRIME_PWM_BACKLIGHT; the Mini Flip leaves
     # it unset: its backlight already works and it does not come through here today.
+    seed_system_json
     if [ "${MINI_PRIME_PWM_BACKLIGHT:-}" = "true" ]; then
         # export brightness settings
         [ -d /sys/class/pwm/pwmchip0/pwm0 ] || echo 0 > /sys/class/pwm/pwmchip0/export
@@ -116,6 +117,9 @@ device_init() {
         echo "$duty_cycle" > /sys/class/pwm/pwmchip0/pwm0/duty_cycle
         echo 1 >  /sys/class/pwm/pwmchip0/pwm0/enable
     fi
+    # Not restore_display: the panel can't take its colours before PyUI has the display up, so
+    # PyUI applies those (MiyooMiniCommon.startup_init).
+    apply_backlight "$(get_display_level backlight 10)"
     killall -9 main ### SUPER important in preventing .tmp_update suicide
     start_audioserver_after_startup_sound &
 

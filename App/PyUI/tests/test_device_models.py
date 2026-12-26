@@ -1,6 +1,7 @@
 """Every handheld PyUI knows, on a made-up filesystem (tests/device_support.py): that each one
 starts and answers what the menus ask of it, that every button works, and what each reads from
 and writes to its hardware."""
+import contextlib
 import functools
 import json
 import os
@@ -209,6 +210,25 @@ class EveryDeviceTest(DeviceModelTestCase):
         device.sync_hw_clock()
         device.perform_sdcard_ro_check()
         self.assertEqual(self.messages(), [])  # the card can be written to
+
+    def test_no_display_setting_is_applied_at_launch(self):
+        for name in ALL:
+            applied, life, first = [], ShortLivedHost(), self.host
+            self.host = life.host
+            try:
+                kind = type(self.host.build(name))
+                setters = [setter for setter in dir(kind) if setter.startswith("_set_") and setter.endswith("_to_config")]
+                with contextlib.ExitStack() as patches:
+                    for setter in setters:
+                        patches.enter_context(mock.patch.object(kind, setter, lambda device, setter=setter: applied.append(setter)))
+                    self.host.build(name).startup_init(include_wifi=True)
+            finally:
+                life.end()
+                self.host = first
+            with self.subTest(device=name):
+                # The Miyoo Mini's panel takes its colours only once PyUI has the display up.
+                allowed = {"_set_screen_values_to_config"} if name in MINIS + SPRIG_MINIS else set()
+                self.assertEqual(set(applied), allowed)
 
     @on_each(ALL)
     def test_the_framebuffer_is_kept_and_put_back(self, name, device):

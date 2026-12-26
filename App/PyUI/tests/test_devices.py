@@ -159,7 +159,8 @@ class AislpcProbeTest(unittest.TestCase):
         self.assertTrue(calibration.supports("brightness"))
         self.assertFalse(calibration.supports("contrast"))
         with mock.patch.object(aislpc_device.subprocess, "run") as run:
-            calibration.apply_all()
+            for name in ("brightness", "contrast"):
+                calibration.apply(name)
         self.assertEqual(run.call_count, 1)
         self.assertEqual(run.call_args[0][0], ["modetest", "-w", "90:brightness:50"])
 
@@ -229,7 +230,8 @@ class DarkmossTest(unittest.TestCase):
         calibration = DarkmossPanelCalibration(SimpleNamespace(hue=4, contrast=9))
         self.assertTrue(calibration.supports("hue"))
         with mock.patch.object(darkmoss_common.subprocess, "run") as run:
-            calibration.apply_all()
+            for name in ("contrast", "hue"):
+                calibration.apply(name)
         self.assertEqual(run.call_args[0][0], [darkmoss_common.DarkmossCommon.PANEL_DRM_TOOL, "set", "card0", "130", "hue", "20"])
         self.assertEqual(darkmoss_common.DarkmossCommon.PANEL_DRM_TOOL, "/usr/local/bin/panel_drm_tool")
 

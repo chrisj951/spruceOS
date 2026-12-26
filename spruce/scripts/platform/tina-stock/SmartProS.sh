@@ -294,6 +294,7 @@ device_init() {
     (
         "$(get_python_path)" /mnt/SDCARD/spruce/scripts/platform/utils/smartpros/early_panel_modeset.py >/dev/null 2>&1
         set_panel_timing
+        restore_display
     ) &
     # DRM master while it runs: no other display client may start before it exits.
     DEVICE_INIT_DISPLAY_PIDS="$DEVICE_INIT_DISPLAY_PIDS $!"

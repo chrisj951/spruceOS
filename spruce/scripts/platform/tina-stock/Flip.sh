@@ -457,6 +457,8 @@ device_init() {
     [ -n "$SPRUCE_BOOT_SESSION" ] || killall runmiyoo.sh
     /mnt/SDCARD/spruce/flip/bind-new-libmali.sh
 
+    restore_display >/dev/null 2>&1 &
+    DEVICE_INIT_WAIT_PIDS="$DEVICE_INIT_WAIT_PIDS $!"
 }
 
 set_event_arg_for_idlemon() {

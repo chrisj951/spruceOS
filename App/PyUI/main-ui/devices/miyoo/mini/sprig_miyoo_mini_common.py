@@ -20,9 +20,6 @@ class SprigMiyooMiniCommon(MiyooMiniCommon):
                 self.sprig_config_path, self.on_sprig_config_change, interval=0.2)
     
     
-    def startup_init(self, include_wifi=True):
-        super().startup_init()
-        self._set_screen_values_to_config()
 
     def on_sprig_config_change(self):
         """Called when button_watchdog or other scripts change the config"""

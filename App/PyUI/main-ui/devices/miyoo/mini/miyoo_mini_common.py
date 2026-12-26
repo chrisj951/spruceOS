@@ -235,10 +235,10 @@ class MiyooMiniCommon(MiyooDevice):
 
     def startup_init(self, include_wifi=True):
         self.on_mainui_config_change()
-        self._set_lumination_to_config()
-        self._set_contrast_to_config()
-        self._set_saturation_to_config()
-        self._set_brightness_to_config()
+        # The one display setting PyUI applies at launch: the panel takes its colours only after
+        # _prepare_lcd_output, which hung the shutdown when it ran before SDL had the display.
+        # So a boot script can't do this one.
+        self._set_screen_values_to_config()
         self.init_gpio()
         from controller.controller import Controller
         self.volume_key_watcher = KeyWatcher("/dev/input/event0")
