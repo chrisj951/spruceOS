@@ -1,13 +1,14 @@
 name: Update the wiki's default cores
 
-# The page describes the latest release, which is what people reading the wiki run.
+# Publishing a release describes the latest release. A run by hand describes Development unless told otherwise.
 on:
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Branch or tag to describe (default: the latest release; needs to be newer than v4.7.0)'
+        description: 'Branch or tag to describe (newer than v4.7.0)'
+        default: Development
         type: string
 
 jobs:
