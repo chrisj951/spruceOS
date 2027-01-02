@@ -1,19 +1,22 @@
 name: Update the wiki's default cores
 
-# Publishing a release describes the latest release. A run by hand describes Development unless told otherwise.
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - Development
+    paths:
+      - Emu/*/config.json
+      - spruce/scripts/emu/lib/general_functions.sh
+      - spruce/scripts/helperFunctions.sh
+      - spruce/scripts/platform/**
+      - spruce/tests/lib.sh
+      - .github/scripts/default_cores*
+      - .github/workflows/update-wiki-cores.yml
   workflow_dispatch:
-    inputs:
-      ref:
-        description: 'Branch or tag to describe (newer than v4.7.0)'
-        default: Development
-        type: string
 
 jobs:
   update-wiki-cores:
-    if: github.repository == 'spruceUI/spruceOS' && (github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false)
+    if: github.repository == 'spruceUI/spruceOS'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,40 +24,28 @@ jobs:
       group: update-wiki-cores
       cancel-in-progress: false
     env:
-      GH_TOKEN: ${{ github.token }}
       PAGE: Default-Emulator-Cores.md
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Find the version to describe
-        id: version
-        env:
-          REF: ${{ inputs.ref }}
-        run: |
-          REF="${REF:-$(gh release view --json tagName --jq .tagName)}"
-          echo "ref=$REF" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v4
         with:
-          ref: ${{ steps.version.outputs.ref }}
-          path: card
+          ref: Development
           sparse-checkout: |
+            .github/scripts
             Emu/*/config.json
             spruce/scripts
+            spruce/tests
           sparse-checkout-cone-mode: false
 
       - name: Write the page
-        env:
-          VERSION: ${{ steps.version.outputs.ref }}
         run: |
-          sh .github/scripts/default_cores.sh card > cores.tsv
-          python3 .github/scripts/default_cores_page.py "$VERSION" < cores.tsv > "$PAGE"
+          sh .github/scripts/default_cores.sh > cores.tsv
+          python3 .github/scripts/default_cores_page.py < cores.tsv > "$PAGE"
           cat "$PAGE" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Push it to the wiki
         env:
-          VERSION: ${{ steps.version.outputs.ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git clone --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.wiki.git" wiki
           cp "$PAGE" wiki/
@@ -66,5 +57,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Default cores in $VERSION"
+          git commit -m "Update the default cores"
           git push

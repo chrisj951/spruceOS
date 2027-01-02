@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# usage: default_cores.sh | default_cores_page.py <version>
+# usage: default_cores.sh | default_cores_page.py
 # Turns the output of default_cores.sh into the wiki page.
 
 import sys
@@ -32,8 +32,8 @@ GROUPS = [
 NOT_OFFERED = "-"
 
 INTRO = """\
-The emulator core each system starts with in spruce {version}, by `Roms` folder. To use another one, press X on a game \
-in the games list.
+The emulator core each system starts with, by `Roms` folder. To use another one, press X on a game in the games list. \
+This follows spruce's development version, so the latest release may differ.
 
 Arcade games have several folders, because each core wants its own ROM set: see \
 [Arcade and MAME Explained](https://github.com/spruceUI/spruceOS/wiki/15.-Arcade-and-Mame-Explained).
@@ -44,7 +44,7 @@ Each device uses the default core unless it is listed under Exceptions.
 |---|---|---|---|
 """
 OUTRO = """
-_Generated from spruce {version} by `.github/workflows/update-wiki-cores.yml`. Edits made here are overwritten._
+_Generated from the Development branch by `.github/workflows/update-wiki-cores.yml`. Edits made here are overwritten._
 """
 
 
@@ -93,7 +93,7 @@ def main():
     # Ports are scripts, not games for a core
     rows = [row(folder, label, cores, groups) for folder, (label, cores) in sorted(systems.items())
             if set(cores.values()) - {NOT_OFFERED, "sh"}]
-    print(INTRO.format(version=sys.argv[1]) + "".join(rows) + OUTRO.format(version=sys.argv[1]), end="")
+    print(INTRO + "".join(rows) + OUTRO, end="")
 
 
 if __name__ == "__main__":
